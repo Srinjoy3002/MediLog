@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediScript - Prescription Builder</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500&display=swap"
+        rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        /* Reset & Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .logo i {
+            font-size: 2.5rem;
+            color: #4a6cf7;
+        }
+
+        .logo h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.5rem;
+            color: #2d3748;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+
+        /* Main Layout */
+        main {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 1024px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        .card h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.4rem;
+            color: #2d3748;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h2 i {
+            color: #4a6cf7;
+        }
+
+        /* Simple Medicine Adding Styles */
+        .simple-add-form {
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #4a6cf7;
+        }
+
+        .input-group button {
+            background: #4a6cf7;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 0 20px;
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: background 0.3s;
+        }
+
+        .input-group button:hover {
+            background: #3a5ce5;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .quick-btn {
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #7dd3fc;
+            border-radius: 8px;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .quick-btn:hover {
+            background: #7dd3fc;
+            color: white;
+        }
+
+        /* Selected Medicines */
+        .selected-medicines {
+            min-height: 200px;
+            border: 2px dashed #e2e8f0;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #9ca3af;
+            font-style: italic;
+            padding: 40px 20px;
+        }
+
+        /* Simple Medicine Item */
+        .simple-medicine-item {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #4a6cf7;
+            position: relative;
+        }
+
+        .simple-medicine-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .simple-medicine-name {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #2d3748;
+        }
+
+        .simple-remove-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+        }
+
+        .simple-remove-btn:hover {
+            background: #dc2626;
+        }
+
+        .medicine-details {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .medicine-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .medicine-actions select {
+            padding: 8px 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            min-width: 100px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .medicine-actions select:focus {
+            outline: none;
+            border-color: #4a6cf7;
+        }
+
+        .medicine-instructions {
+            margin-top: 5px;
+        }
+
+        .medicine-instructions label {
+            display: block;
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .medicine-instructions input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .medicine-instructions input:focus {
+            outline: none;
+            border-color: #4a6cf7;
+        }
+
+        /* Form Styles */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.9rem;
+            color: #4b5563;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4a6cf7;
+        }
+
+        /* Prescription Preview */
+        .prescription-preview {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 25px;
+            min-height: 400px;
+            margin-bottom: 25px;
+            font-family: 'Times New Roman', serif;
+        }
+
+        .preview-placeholder {
+            text-align: center;
+            color: #9ca3af;
+            padding: 60px 20px;
+        }
+
+        .preview-placeholder i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #d1d5db;
+        }
+
+        .prescription-header {
+            text-align: center;
+            border-bottom: 3px double #000;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .clinic-name {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #1e40af;
+            margin-bottom: 10px;
+        }
+
+        .patient-details {
+            margin-bottom: 30px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .patient-detail-item strong {
+            display: inline-block;
+            width: 150px;
+        }
+
+        .diagnosis-section,
+        .additional-notes {
+            margin: 20px 0;
+        }
+
+        .diagnosis-section h3,
+        .additional-notes h3 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #2d3748;
+        }
+
+        .medicines-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            font-size: 0.9rem;
+        }
+
+        .medicines-table th {
+            background: #f3f4f6;
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #d1d5db;
+            font-weight: 600;
+        }
+
+        .medicines-table td {
+            padding: 12px;
+            border: 1px solid #d1d5db;
+        }
+
+        .prescription-footer {
+            margin-top: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .doctor-signature {
+            text-align: center;
+        }
+
+        .signature-line {
+            width: 200px;
+            border-top: 1px solid #000;
+            margin: 40px auto 10px;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary,
+        .btn-secondary,
+        .btn-danger {
+            padding: 14px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .btn-primary {
+            background: #4a6cf7;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #3a5ce5;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 25px;
+            background: white;
+            border-radius: 15px;
+            margin-top: 30px;
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .disclaimer {
+            font-size: 0.8rem;
+            color: #9ca3af;
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a1a1a1;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .logo h1 {
+                font-size: 2rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .medicine-actions {
+                flex-direction: column;
+            }
+
+            .medicine-actions select {
+                width: 100%;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn-primary,
+            .btn-secondary,
+            .btn-danger {
+                width: 100%;
+            }
+
+            .patient-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="logo">
+                <i class="fas fa-prescription-bottle-alt"></i>
+                <h1>MediScript</h1>
+            </div>
+            <p class="subtitle">Type medicine names directly - no search needed</p>
+        </header>
+
+        <!-- Main App -->
+        <main>
+            <!-- Left Panel: Add Medicines -->
+            <div class="left-panel">
+                <div class="card">
+                    <h2><i class="fas fa-pills"></i> Add Medicines</h2>
+
+                    <div class="simple-add-form">
+                        <div class="input-group">
+                            <input type="text" id="medicineNameInput"
+                                placeholder="Enter medicine name (e.g., Paracetamol 500mg)" autocomplete="off">
+                            <button id="addMedicineBtn">
+                                <i class="fas fa-plus"></i> Add
+                            </button>
+                        </div>
+
+                        <div class="quick-actions">
+                            <button class="quick-btn" data-medicine="Paracetamol 500mg">Paracetamol</button>
+                            <button class="quick-btn" data-medicine="Amoxicillin 500mg">Amoxicillin</button>
+                            <button class="quick-btn" data-medicine="Cetirizine 10mg">Cetirizine</button>
+                            <button class="quick-btn" data-medicine="Metformin 500mg">Metformin</button>
+                        </div>
+                    </div>
+
+                    <div class="selected-medicines" id="selectedMedicines">
+                        <p class="empty-message">No medicines added yet. Type and add medicines above.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Patient Details & Preview -->
+            <div class="right-panel">
+                <div class="card">
+                    <h2><i class="fas fa-user-md"></i> Patient Details</h2>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="patientName">Patient Name *</label>
+                            <input type="text" id="patientName" placeholder="John Doe" autocomplete="off">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="patientAge">Age</label>
+                            <input type="number" id="patientAge" placeholder="30" min="0" max="120">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="patientGender">Gender</label>
+                            <select id="patientGender">
+                                <option value="">Select</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="diagnosis">Diagnosis *</label>
+                            <textarea id="diagnosis" placeholder="Enter diagnosis" rows="2"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="consultDate">Consultation Date</label>
+                            <input type="date" id="consultDate">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="followUpDate">Follow-up Date</label>
+                            <input type="date" id="followUpDate">
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="doctorNotes">Additional Instructions</label>
+                            <textarea id="doctorNotes" placeholder="Any special instructions for the patient"
+                                rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2><i class="fas fa-file-pdf"></i> Prescription Preview</h2>
+                    <div class="preview-container">
+                        <div class="prescription-preview" id="prescriptionPreview">
+                            <div class="preview-placeholder">
+                                <i class="fas fa-file-prescription"></i>
+                                <p>Fill patient details and add medicines to see preview</p>
+                            </div>
+                        </div>
+
+                        <div class="action-buttons">
+                            <button id="generatePdfBtn" class="btn-primary">
+                                <i class="fas fa-download"></i> Download PDF
+                            </button>
+                            <button id="printBtn" class="btn-secondary">
+                                <i class="fas fa-print"></i> Print
+                            </button>
+                            <button id="clearAllBtn" class="btn-danger">
+                                <i class="fas fa-trash"></i> Clear All
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer>
+            <p>MediScript &copy; 2024 | For medical professional use only</p>
+            <p class="disclaimer">This tool is for demonstration purposes. Always verify medicine details before
+                prescribing.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Application State
+        let state = {
+            selectedMedicines: []
+        };
+
+        // DOM Elements
+        const elements = {
+            medicineNameInput: document.getElementById('medicineNameInput'),
+            addMedicineBtn: document.getElementById('addMedicineBtn'),
+            selectedMedicines: document.getElementById('selectedMedicines'),
+            patientName: document.getElementById('patientName'),
+            patientAge: document.getElementById('patientAge'),
+            patientGender: document.getElementById('patientGender'),
+            diagnosis: document.getElementById('diagnosis'),
+            consultDate: document.getElementById('consultDate'),
+            followUpDate: document.getElementById('followUpDate'),
+            doctorNotes: document.getElementById('doctorNotes'),
+            prescriptionPreview: document.getElementById('prescriptionPreview'),
+            generatePdfBtn: document.getElementById('generatePdfBtn'),
+            printBtn: document.getElementById('printBtn'),
+            clearAllBtn: document.getElementById('clearAllBtn')
+        };
+
+        // Initialize the app
+        function init() {
+            // Set default dates
+            const today = new Date().toISOString().split('T')[0];
+            const nextWeek = new Date();
+            nextWeek.setDate(nextWeek.getDate() + 7);
+            const nextWeekFormatted = nextWeek.toISOString().split('T')[0];
+
+            elements.consultDate.value = today;
+            elements.followUpDate.value = nextWeekFormatted;
+
+            // Setup event listeners
+            setupEventListeners();
+
+            // Initial preview update
+            updatePreview();
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Add medicine button
+            elements.addMedicineBtn.addEventListener('click', addMedicineFromInput);
+
+            // Quick add buttons
+            document.querySelectorAll('.quick-btn').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const medicineName = this.getAttribute('data-medicine');
+                    addMedicine(medicineName);
+                    elements.medicineNameInput.focus();
+                });
+            });
+
+            // Enter key to add medicine
+            elements.medicineNameInput.addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    addMedicineFromInput();
+                }
+            });
+
+            // Patient form changes
+            elements.patientName.addEventListener('input', updatePreview);
+            elements.patientAge.addEventListener('input', updatePreview);
+            elements.patientGender.addEventListener('change', updatePreview);
+            elements.diagnosis.addEventListener('input', updatePreview);
+            elements.consultDate.addEventListener('change', updatePreview);
+            elements.followUpDate.addEventListener('change', updatePreview);
+            elements.doctorNotes.addEventListener('input', updatePreview);
+
+            // Action buttons
+            elements.generatePdfBtn.addEventListener('click', generatePDF);
+            elements.printBtn.addEventListener('click', () => window.print());
+            elements.clearAllBtn.addEventListener('click', clearAll);
+        }
+
+        // Add medicine from input
+        function addMedicineFromInput() {
+            const medicineName = elements.medicineNameInput.value.trim();
+            if (medicineName) {
+                addMedicine(medicineName);
+                elements.medicineNameInput.value = '';
+                elements.medicineNameInput.focus();
+            }
+        }
+
+        // Add medicine to prescription
+        function addMedicine(medicineName) {
+            const medicine = {
+                id: Date.now(), // Unique ID
+                name: medicineName,
+                dosage: '1 tab',
+                frequency: 'BD',
+                duration: '5 days',
+                timing: 'After food',
+                instructions: 'As directed'
+            };
+
+            state.selectedMedicines.push(medicine);
+            updateSelectedMedicinesDisplay();
+            updatePreview();
+        }
+
+        // Update selected medicines display
+        function updateSelectedMedicinesDisplay() {
+            if (state.selectedMedicines.length === 0) {
+                elements.selectedMedicines.innerHTML = `
+                    <p class="empty-message">No medicines added yet. Type and add medicines above.</p>
+                `;
+                return;
+            }
+
+            elements.selectedMedicines.innerHTML = '';
+
+            state.selectedMedicines.forEach((medicine, index) => {
+                const medicineDiv = document.createElement('div');
+                medicineDiv.className = 'simple-medicine-item';
+                medicineDiv.innerHTML = `
+                    <div class="simple-medicine-header">
+                        <div class="simple-medicine-name">${medicine.name}</div>
+                        <button class="simple-remove-btn" data-index="${index}">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="medicine-details">
+                        <div class="medicine-actions">
+                            <select class="dosage-select" data-index="${index}">
+                                <option ${medicine.dosage === '1/2 tab' ? 'selected' : ''}>1/2 tab</option>
+                                <option ${medicine.dosage === '1 tab' ? 'selected' : ''}>1 tab</option>
+                                <option ${medicine.dosage === '2 tabs' ? 'selected' : ''}>2 tabs</option>
+                                <option ${medicine.dosage === '1 spoon' ? 'selected' : ''}>1 spoon</option>
+                                <option ${medicine.dosage === '2 spoons' ? 'selected' : ''}>2 spoons</option>
+                                <option ${medicine.dosage === '1 capsule' ? 'selected' : ''}>1 capsule</option>
+                                <option ${medicine.dosage === '2 capsules' ? 'selected' : ''}>2 capsules</option>
+                                <option ${medicine.dosage === '5ml' ? 'selected' : ''}>5ml</option>
+                                <option ${medicine.dosage === '10ml' ? 'selected' : ''}>10ml</option>
+                            </select>
+                            
+                            <select class="frequency-select" data-index="${index}">
+                                <option ${medicine.frequency === 'OD' ? 'selected' : ''}>OD (Once daily)</option>
+                                <option ${medicine.frequency === 'BD' ? 'selected' : ''}>BD (Twice daily)</option>
+                                <option ${medicine.frequency === 'TDS' ? 'selected' : ''}>TDS (Thrice daily)</option>
+                                <option ${medicine.frequency === 'QID' ? 'selected' : ''}>QID (Four times)</option>
+                                <option ${medicine.frequency === 'SOS' ? 'selected' : ''}>SOS (As needed)</option>
+                                <option ${medicine.frequency === 'Weekly' ? 'selected' : ''}>Weekly</option>
+                                <option ${medicine.frequency === 'Monthly' ? 'selected' : ''}>Monthly</option>
+                            </select>
+                            
+                            <select class="duration-select" data-index="${index}">
+                                <option ${medicine.duration === '1 day' ? 'selected' : ''}>1 day</option>
+                                <option ${medicine.duration === '3 days' ? 'selected' : ''}>3 days</option>
+                                <option ${medicine.duration === '5 days' ? 'selected' : ''}>5 days</option>
+                                <option ${medicine.duration === '7 days' ? 'selected' : ''}>7 days</option>
+                                <option ${medicine.duration === '10 days' ? 'selected' : ''}>10 days</option>
+                                <option ${medicine.duration === '14 days' ? 'selected' : ''}>14 days</option>
+                                <option ${medicine.duration === '1 month' ? 'selected' : ''}>1 month</option>
+                                <option ${medicine.duration === 'Long term' ? 'selected' : ''}>Long term</option>
+                            </select>
+                            
+                            <select class="timing-select" data-index="${index}">
+                                <option ${medicine.timing === 'Before food' ? 'selected' : ''}>Before food</option>
+                                <option ${medicine.timing === 'After food' ? 'selected' : ''}>After food</option>
+                                <option ${medicine.timing === 'Anytime' ? 'selected' : ''}>Anytime</option>
+                                <option ${medicine.timing === 'Morning' ? 'selected' : ''}>Morning</option>
+                                <option ${medicine.timing === 'Night' ? 'selected' : ''}>Night</option>
+                            </select>
+                        </div>
+                        
+                        <div class="medicine-instructions">
+                            <label>Special Instructions:</label>
+                            <input type="text" class="instructions-input" data-index="${index}" 
+                                   value="${medicine.instructions}" 
+                                   placeholder="e.g., Take with plenty of water">
+                        </div>
+                    </div>
+                `;
+
+                elements.selectedMedicines.appendChild(medicineDiv);
+            });
+
+            // Add event listeners to new elements
+            document.querySelectorAll('.simple-remove-btn').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    removeMedicine(index);
+                });
+            });
+
+            document.querySelectorAll('select, .instructions-input').forEach(element => {
+                element.addEventListener('change', function () {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    updateMedicineDetails(index, this.className, this.value);
+                });
+                element.addEventListener('input', function () {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    updateMedicineDetails(index, this.className, this.value);
+                });
+            });
+        }
+
+        // Remove medicine from prescription
+        function removeMedicine(index) {
+            state.selectedMedicines.splice(index, 1);
+            updateSelectedMedicinesDisplay();
+            updatePreview();
+        }
+
+        // Update medicine details
+        function updateMedicineDetails(index, fieldClass, value) {
+            const field = fieldClass.split('-')[0];
+
+            switch (field) {
+                case 'dosage':
+                    state.selectedMedicines[index].dosage = value;
+                    break;
+                case 'frequency':
+                    state.selectedMedicines[index].frequency = value;
+                    break;
+                case 'duration':
+                    state.selectedMedicines[index].duration = value;
+                    break;
+                case 'timing':
+                    state.selectedMedicines[index].timing = value;
+                    break;
+                case 'instructions':
+                    state.selectedMedicines[index].instructions = value;
+                    break;
+            }
+
+            updatePreview();
+        }
+
+        // Update prescription preview
+        function updatePreview() {
+            const patientName = elements.patientName.value.trim();
+            const diagnosis = elements.diagnosis.value.trim();
+
+            if (!patientName && !diagnosis && state.selectedMedicines.length === 0) {
+                elements.prescriptionPreview.innerHTML = `
+                    <div class="preview-placeholder">
+                        <i class="fas fa-file-prescription"></i>
+                        <p>Fill patient details and add medicines to see preview</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let previewHTML = `
+                <div class="prescription-content">
+                    <div class="prescription-header">
+                        <div class="clinic-name">HEALTHCARE CLINIC</div>
+                        <p>123 Medical Street, Health City | Phone: (123) 456-7890</p>
+                        <p>Email: contact@healthcareclinic.com | License: MED123456</p>
+                    </div>
+                    
+                    <div class="patient-details">
+                        <div class="patient-detail-item">
+                            <strong>Patient Name:</strong> ${patientName || 'Not specified'}
+                        </div>
+                        <div class="patient-detail-item">
+                            <strong>Age:</strong> ${elements.patientAge.value || 'N/A'} ${elements.patientGender.value ? `(${elements.patientGender.value})` : ''}
+                        </div>
+                        <div class="patient-detail-item">
+                            <strong>Consultation Date:</strong> ${elements.consultDate.value || 'N/A'}
+                        </div>
+                        <div class="patient-detail-item">
+                            <strong>Follow-up Date:</strong> ${elements.followUpDate.value || 'N/A'}
+                        </div>
+                    </div>
+                    
+                    <div class="diagnosis-section">
+                        <h3>Diagnosis:</h3>
+                        <p>${diagnosis || 'No diagnosis provided'}</p>
+                    </div>
+            `;
+
+            if (state.selectedMedicines.length > 0) {
+                previewHTML += `
+                    <div class="medicines-section">
+                        <h3>Prescribed Medicines:</h3>
+                        <table class="medicines-table">
+                            <thead>
+                                <tr>
+                                    <th>Medicine</th>
+                                    <th>Dosage</th>
+                                    <th>Frequency</th>
+                                    <th>Duration</th>
+                                    <th>Instructions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+
+                state.selectedMedicines.forEach(med => {
+                    previewHTML += `
+                        <tr>
+                            <td><strong>${med.name}</strong></td>
+                            <td>${med.dosage}</td>
+                            <td>${med.frequency}</td>
+                            <td>${med.duration}</td>
+                            <td>${med.instructions} (${med.timing})</td>
+                        </tr>
+                    `;
+                });
+
+                previewHTML += `
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+
+            if (elements.doctorNotes.value.trim()) {
+                previewHTML += `
+                    <div class="additional-notes">
+                        <h3>Additional Instructions:</h3>
+                        <p>${elements.doctorNotes.value}</p>
+                    </div>
+                `;
+            }
+
+            previewHTML += `
+                    <div class="prescription-footer">
+                        <div class="doctor-signature">
+                            <p><strong>Dr. John Smith</strong></p>
+                            <p>MBBS, MD (Medicine)</p>
+                            <p>Reg No: MED123456</p>
+                            <div class="signature-line"></div>
+                            <p>Signature & Stamp</p>
+                        </div>
+                        <div class="prescription-date">
+                            <p>Date: ${new Date().toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            })}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            elements.prescriptionPreview.innerHTML = previewHTML;
+        }
+
+        // Generate PDF
+        function generatePDF() {
+            if (typeof window.jspdf === 'undefined') {
+                alert('PDF library not loaded. Please check your internet connection.');
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            // Set font
+            doc.setFont("helvetica");
+
+            // Header
+            doc.setFontSize(18);
+            doc.setTextColor(30, 64, 175);
+            doc.text("HEALTHCARE CLINIC", 105, 20, { align: "center" });
+
+            doc.setFontSize(10);
+            doc.setTextColor(0, 0, 0);
+            doc.text("123 Medical Street, Health City", 105, 28, { align: "center" });
+            doc.text("Phone: (123) 456-7890 | Email: contact@healthcareclinic.com", 105, 33, { align: "center" });
+            doc.text("License: MED123456", 105, 38, { align: "center" });
+
+            // Line
+            doc.setLineWidth(0.5);
+            doc.line(20, 45, 190, 45);
+
+            let yPos = 55;
+
+            // Patient details
+            doc.setFontSize(12);
+            doc.setFont("helvetica", "bold");
+            doc.text("PATIENT INFORMATION", 20, yPos);
+            yPos += 10;
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(11);
+            doc.text(`Patient Name: ${elements.patientName.value || 'Not specified'}`, 20, yPos);
+            doc.text(`Age: ${elements.patientAge.value || 'N/A'} ${elements.patientGender.value ? `(${elements.patientGender.value})` : ''}`, 120, yPos);
+            yPos += 7;
+
+            doc.text(`Consultation Date: ${elements.consultDate.value || 'N/A'}`, 20, yPos);
+            doc.text(`Follow-up Date: ${elements.followUpDate.value || 'N/A'}`, 120, yPos);
+            yPos += 12;
+
+            // Diagnosis
+            if (elements.diagnosis.value) {
+                doc.setFont("helvetica", "bold");
+                doc.text("DIAGNOSIS:", 20, yPos);
+                yPos += 7;
+
+                doc.setFont("helvetica", "normal");
+                const diagnosisLines = doc.splitTextToSize(elements.diagnosis.value, 170);
+                doc.text(diagnosisLines, 20, yPos);
+                yPos += (diagnosisLines.length * 7) + 7;
+            }
+
+            // Medicines
+            if (state.selectedMedicines.length > 0) {
+                doc.setFont("helvetica", "bold");
+                doc.text("PRESCRIBED MEDICINES:", 20, yPos);
+                yPos += 10;
+
+                // Table headers
+                doc.setFillColor(240, 240, 240);
+                doc.rect(20, yPos, 170, 10, 'F');
+
+                doc.setFontSize(10);
+                doc.text("Medicine", 22, yPos + 7);
+                doc.text("Dosage", 70, yPos + 7);
+                doc.text("Frequency", 100, yPos + 7);
+                doc.text("Duration", 130, yPos + 7);
+                doc.text("Instructions", 160, yPos + 7);
+
+                yPos += 10;
+
+                // Medicine rows
+                state.selectedMedicines.forEach((med, index) => {
+                    if (yPos > 270) {
+                        doc.addPage();
+                        yPos = 20;
+                    }
+
+                    doc.setFont("helvetica", "normal");
+                    doc.setFontSize(10);
+
+                    const medicineName = doc.splitTextToSize(med.name, 45);
+                    doc.text(medicineName, 22, yPos + 4);
+                    doc.text(med.dosage, 70, yPos + 4);
+                    doc.text(med.frequency, 100, yPos + 4);
+                    doc.text(med.duration, 130, yPos + 4);
+
+                    const instructions = `${med.instructions} (${med.timing})`;
+                    const instructionLines = doc.splitTextToSize(instructions, 25);
+                    doc.text(instructionLines, 160, yPos + 4);
+
+                    yPos += Math.max(medicineName.length, instructionLines.length) * 5 + 5;
+                });
+
+                yPos += 10;
+            }
+
+            // Additional notes
+            if (elements.doctorNotes.value) {
+                doc.setFont("helvetica", "bold");
+                doc.text("ADDITIONAL INSTRUCTIONS:", 20, yPos);
+                yPos += 7;
+
+                doc.setFont("helvetica", "normal");
+                const noteLines = doc.splitTextToSize(elements.doctorNotes.value, 170);
+                doc.text(noteLines, 20, yPos);
+                yPos += (noteLines.length * 7) + 10;
+            }
+
+            // Footer
+            doc.setLineWidth(0.5);
+            doc.line(20, yPos, 190, yPos);
+            yPos += 10;
+
+            // Signature
+            doc.text("Dr. John Smith", 30, yPos);
+            doc.text("MBBS, MD (Medicine)", 30, yPos + 5);
+            doc.text("Reg No: MED123456", 30, yPos + 10);
+
+            // Date
+            doc.text(`Date: ${new Date().toLocaleDateString()}`, 130, yPos + 10);
+
+            // Save PDF
+            const fileName = `prescription_${elements.patientName.value || 'patient'}_${new Date().toISOString().split('T')[0]}.pdf`;
+            doc.save(fileName);
+        }
+
+        // Clear all
+        function clearAll() {
+            if (confirm("Clear all medicines and form data?")) {
+                state.selectedMedicines = [];
+                elements.patientName.value = '';
+                elements.patientAge.value = '';
+                elements.patientGender.value = '';
+                elements.diagnosis.value = '';
+                elements.doctorNotes.value = '';
+
+                const today = new Date().toISOString().split('T')[0];
+                const nextWeek = new Date();
+                nextWeek.setDate(nextWeek.getDate() + 7);
+                const nextWeekFormatted = nextWeek.toISOString().split('T')[0];
+
+                elements.consultDate.value = today;
+                elements.followUpDate.value = nextWeekFormatted;
+
+                updateSelectedMedicinesDisplay();
+                updatePreview();
+                elements.medicineNameInput.focus();
+            }
+        }
+
+        // Initialize app when page loads
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+
+</html>
